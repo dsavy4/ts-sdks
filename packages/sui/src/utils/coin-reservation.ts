@@ -21,6 +21,12 @@ export const COIN_RESERVATION_MAGIC = new Uint8Array([
 
 export function isCoinReservationDigest(digestBase58: string): boolean {
 	const digestBytes = fromBase58(digestBase58);
+	// A reservation digest is always 32 bytes. Without this guard a shorter
+	// digest slices to fewer than 20 bytes (empty when under 12), so the
+	// every(...) check passes vacuously and misreports it as a reservation.
+	if (digestBytes.length !== 32) {
+		return false;
+	}
 	const last20Bytes = digestBytes.slice(12, 32);
 	return last20Bytes.every((byte, i) => byte === COIN_RESERVATION_MAGIC[i]);
 }
